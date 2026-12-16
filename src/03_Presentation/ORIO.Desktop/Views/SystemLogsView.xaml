@@ -1,0 +1,136 @@
+<UserControl x:Class="ORIO.Desktop.Views.SystemLogsView"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             Background="#F4F7FA">
+    <Grid Margin="20">
+        <Grid.RowDefinitions>
+            <RowDefinition Height="Auto"/>
+            <RowDefinition Height="*"/>
+            <RowDefinition Height="Auto"/>
+        </Grid.RowDefinitions>
+
+        <DockPanel Grid.Row="0" Margin="0,0,0,12">
+            <StackPanel DockPanel.Dock="Left">
+                <TextBlock Text="Nhật ký hệ thống, Đối chiếu LIS &amp; Bác sĩ Dữ liệu" FontSize="22" FontWeight="SemiBold" Foreground="#0F2942"/>
+                <TextBlock Text="Kiểm tra lỗi COM, lịch sử quản trị, so khớp ID với phần mềm trung gian và cấu hình API nội bộ."
+                           FontSize="12.5" Foreground="#5B6B7C" Margin="0,2,0,0"/>
+            </StackPanel>
+            <StackPanel DockPanel.Dock="Right" Orientation="Horizontal" VerticalAlignment="Center">
+                <Button Content="Tải lại" Command="{Binding RefreshLogsCommand}"
+                        Padding="12,7" Margin="0,0,8,0" Background="White" Foreground="#1E293B" BorderBrush="#CBD5E1" BorderThickness="1"/>
+                <Button Content="Xuất nhật ký (.txt)" Command="{Binding ExportLogsCommand}"
+                        Padding="12,7" Background="#0A66C2" Foreground="White" BorderThickness="0" FontWeight="SemiBold"/>
+            </StackPanel>
+        </DockPanel>
+
+        <TabControl Grid.Row="1" Background="White">
+            <TabItem Header="Nhật ký kết nối COM/TCP">
+                <DataGrid ItemsSource="{Binding ConnectionLogs}" AutoGenerateColumns="False" IsReadOnly="True"
+                          GridLinesVisibility="Horizontal" BorderThickness="0" RowHeight="30" Margin="8">
+                    <DataGrid.Columns>
+                        <DataGridTextColumn Header="Thời gian (UTC)" Binding="{Binding OccurredAtUtc}" Width="170"/>
+                        <DataGridTextColumn Header="Thiết bị" Binding="{Binding DeviceCode}" Width="110"/>
+                        <DataGridTextColumn Header="Sự kiện" Binding="{Binding EventType}" Width="120"/>
+                        <DataGridTextColumn Header="Mức độ" Binding="{Binding Severity}" Width="85"/>
+                        <DataGridTextColumn Header="Mã lỗi" Binding="{Binding ErrorCode}" Width="125"/>
+                        <DataGridTextColumn Header="Chi tiết" Binding="{Binding Details}" Width="*"/>
+                    </DataGrid.Columns>
+                </DataGrid>
+            </TabItem>
+
+            <TabItem Header="Nhật ký kiểm toán quản trị">
+                <DataGrid ItemsSource="{Binding AuditLogs}" AutoGenerateColumns="False" IsReadOnly="True"
+                          GridLinesVisibility="Horizontal" BorderThickness="0" RowHeight="30" Margin="8">
+                    <DataGrid.Columns>
+                        <DataGridTextColumn Header="Thời gian (UTC)" Binding="{Binding OccurredAtUtc}" Width="170"/>
+                        <DataGridTextColumn Header="Người thao tác" Binding="{Binding ActorName}" Width="130"/>
+                        <DataGridTextColumn Header="Hành động" Binding="{Binding ActionType}" Width="170"/>
+                        <DataGridTextColumn Header="Đối tượng" Binding="{Binding TargetEntity}" Width="160"/>
+                        <DataGridTextColumn Header="Nội dung" Binding="{Binding ChangeSummaryJson}" Width="*"/>
+                    </DataGrid.Columns>
+                </DataGrid>
+            </TabItem>
+
+            <TabItem Header="Đối chiếu phần mềm trung gian (Diff)">
+                <Grid Margin="14">
+                    <Grid.RowDefinitions>
+                        <RowDefinition Height="Auto"/>
+                        <RowDefinition Height="*"/>
+                        <RowDefinition Height="Auto"/>
+                    </Grid.RowDefinitions>
+
+                    <DockPanel Grid.Row="0" Margin="0,0,0,10">
+                        <TextBlock DockPanel.Dock="Left" Text="Dán danh sách ID từ phần mềm trung gian / LIS (mỗi dòng 1 mã):"
+                                   FontWeight="SemiBold" Foreground="#0F2942" VerticalAlignment="Center"/>
+                        <Button DockPanel.Dock="Right" Content="So khớp ngay với ORIO hôm nay" Command="{Binding RunReconciliationCommand}"
+                                Padding="14,6" Background="#0F766E" Foreground="White" BorderThickness="0" FontWeight="SemiBold"/>
+                    </DockPanel>
+
+                    <Grid Grid.Row="1">
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="1*"/>
+                            <ColumnDefinition Width="12"/>
+                            <ColumnDefinition Width="1*"/>
+                            <ColumnDefinition Width="12"/>
+                            <ColumnDefinition Width="1*"/>
+                        </Grid.ColumnDefinitions>
+
+                        <TextBox Grid.Column="0" Text="{Binding MiddlewareIdsText, UpdateSourceTrigger=PropertyChanged}"
+                                 AcceptsReturn="True" VerticalScrollBarVisibility="Auto" FontFamily="Consolas" Padding="8"/>
+
+                        <DockPanel Grid.Column="2">
+                            <TextBlock DockPanel.Dock="Top" Text="ORIO THIẾU (Cảnh báo đỏ)" FontWeight="SemiBold" Foreground="#B91C1C" Margin="0,0,0,4"/>
+                            <TextBox Text="{Binding MissingIdsText, Mode=OneWay}" IsReadOnly="True"
+                                     Background="#FEF2F2" Foreground="#991B1B" FontFamily="Consolas" VerticalScrollBarVisibility="Auto" Padding="8"/>
+                        </DockPanel>
+
+                        <DockPanel Grid.Column="4">
+                            <TextBlock DockPanel.Dock="Top" Text="ORIO DƯ / NGOÀI DANH SÁCH" FontWeight="SemiBold" Foreground="#B45309" Margin="0,0,0,4"/>
+                            <TextBox Text="{Binding ExtraIdsText, Mode=OneWay}" IsReadOnly="True"
+                                     Background="#FFFBEB" Foreground="#92400E" FontFamily="Consolas" VerticalScrollBarVisibility="Auto" Padding="8"/>
+                        </DockPanel>
+                    </Grid>
+
+                    <Border Grid.Row="2" Background="#F1F5F9" CornerRadius="6" Padding="10,8" Margin="0,10,0,0">
+                        <TextBlock Text="{Binding ReconciliationSummary}" FontWeight="SemiBold" Foreground="#0F2942"/>
+                    </Border>
+                </Grid>
+            </TabItem>
+
+            <TabItem Header="Bác sĩ SQLite &amp; Localhost Read-Only API">
+                <StackPanel Margin="18">
+                    <TextBlock Text="Sức khỏe cơ sở dữ liệu SQLite (WAL Mode)" FontSize="15" FontWeight="SemiBold" Foreground="#0F2942" Margin="0,0,0,8"/>
+                    <Border Background="#F8FAFC" BorderBrush="#CBD5E1" BorderThickness="1" CornerRadius="6" Padding="12" Margin="0,0,0,10">
+                        <TextBlock Text="{Binding HealthSummary}" FontFamily="Consolas" FontSize="12.5" Foreground="#0F2942" TextWrapping="Wrap"/>
+                    </Border>
+                    <StackPanel Orientation="Horizontal" Margin="0,0,0,22">
+                        <Button Content="Kiểm tra sức khỏe SQLite" Command="{Binding CheckHealthCommand}"
+                                Padding="12,7" Margin="0,0,8,0" Background="#0A66C2" Foreground="White" BorderThickness="0"/>
+                        <Button Content="Sao lưu nóng ngay" Command="{Binding HotBackupCommand}"
+                                Padding="12,7" Background="#0F766E" Foreground="White" BorderThickness="0"/>
+                    </StackPanel>
+
+                    <Border Height="1" Background="#E2E8F0" Margin="0,0,0,18"/>
+
+                    <TextBlock Text="Chia sẻ dữ liệu nội bộ (Read-Only REST API)" FontSize="15" FontWeight="SemiBold" Foreground="#0F2942" Margin="0,0,0,8"/>
+                    <WrapPanel Orientation="Horizontal" Margin="0,0,0,10">
+                        <TextBlock Text="Cổng API:" VerticalAlignment="Center" Margin="0,0,6,0"/>
+                        <TextBox Text="{Binding ApiPort, UpdateSourceTrigger=PropertyChanged}" Width="80" Padding="6,4" Margin="0,0,16,0"/>
+                        <CheckBox Content="Cho phép truy cập mạng LAN (Bắt buộc API Key)" IsChecked="{Binding AllowLanApi}" VerticalAlignment="Center" Margin="0,0,16,0"/>
+                        <TextBlock Text="API Key:" VerticalAlignment="Center" Margin="0,0,6,0"/>
+                        <TextBox Text="{Binding ApiKey, UpdateSourceTrigger=PropertyChanged}" Width="200" Padding="6,4" Margin="0,0,12,0"/>
+                        <Button Content="Bật / Tắt API" Command="{Binding ToggleApiCommand}"
+                                Padding="14,5" Background="#1E293B" Foreground="White" BorderThickness="0" FontWeight="SemiBold"/>
+                    </WrapPanel>
+                    <Border Background="#ECFDF5" BorderBrush="#A7F3D0" BorderThickness="1" CornerRadius="6" Padding="10,8">
+                        <TextBlock Text="{Binding ApiStatusText}" FontSize="12.5" FontWeight="SemiBold" Foreground="#065F46" TextWrapping="Wrap"/>
+                    </Border>
+                </StackPanel>
+            </TabItem>
+        </TabControl>
+
+        <Border Grid.Row="2" Margin="0,10,0,0" Padding="12,8" CornerRadius="6" Background="#E8F1FA" BorderBrush="#C4DCF5" BorderThickness="1">
+            <TextBlock Text="{Binding StatusMessage}" FontSize="12.5" Foreground="#0F2942"/>
+        </Border>
+    </Grid>
+</UserControl>

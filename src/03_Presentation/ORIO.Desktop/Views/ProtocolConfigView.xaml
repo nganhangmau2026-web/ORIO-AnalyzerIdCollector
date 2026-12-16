@@ -1,0 +1,141 @@
+<UserControl x:Class="ORIO.Desktop.Views.ProtocolConfigView"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             Background="#F4F7FA">
+    <Grid Margin="20">
+        <Grid.RowDefinitions>
+            <RowDefinition Height="Auto"/>
+            <RowDefinition Height="*"/>
+            <RowDefinition Height="Auto"/>
+        </Grid.RowDefinitions>
+
+        <DockPanel Grid.Row="0" Margin="0,0,0,12">
+            <StackPanel DockPanel.Dock="Left">
+                <TextBlock Text="Cấu hình giao thức &amp; Máy X-Ray Hex/ASCII" FontSize="22" FontWeight="SemiBold" Foreground="#0F2942"/>
+                <TextBlock Text="Soi dữ liệu mẫu thụ động (tự hủy sau 10 phút) và bắt buộc kiểm thử Sandbox trước khi bật Production."
+                           FontSize="12.5" Foreground="#5B6B7C" Margin="0,2,0,0"/>
+            </StackPanel>
+            <Button DockPanel.Dock="Right" Content="+ Tạo Profile mới" Command="{Binding NewProfileCommand}"
+                    Padding="12,7" VerticalAlignment="Center" Background="#0A66C2" Foreground="White" BorderThickness="0" FontWeight="SemiBold"/>
+        </DockPanel>
+
+        <Grid Grid.Row="1">
+            <Grid.ColumnDefinitions>
+                <ColumnDefinition Width="1*"/>
+                <ColumnDefinition Width="14"/>
+                <ColumnDefinition Width="1.25*"/>
+            </Grid.ColumnDefinitions>
+
+            <!-- Cột trái: Parser Profiles -->
+            <Border Grid.Column="0" Background="White" CornerRadius="8" BorderBrush="#DCE4EE" BorderThickness="1" Padding="14">
+                <ScrollViewer VerticalScrollBarVisibility="Auto">
+                    <StackPanel>
+                        <TextBlock Text="Danh sách Parser Profiles" FontSize="14" FontWeight="SemiBold" Foreground="#0F2942" Margin="0,0,0,8"/>
+                        <ListBox ItemsSource="{Binding Profiles}" SelectedItem="{Binding SelectedProfile}"
+                                 DisplayMemberPath="ProfileName" Height="115" Margin="0,0,0,12"/>
+
+                        <TextBlock Text="Tên Profile *" FontSize="12" Foreground="#475569"/>
+                        <TextBox Text="{Binding ProfileName, UpdateSourceTrigger=PropertyChanged}" Padding="6,4" Margin="0,2,0,8"/>
+
+                        <UniformGrid Columns="2" Margin="0,0,0,8">
+                            <StackPanel Margin="0,0,6,0">
+                                <TextBlock Text="Bộ Parser" FontSize="12" Foreground="#475569"/>
+                                <ComboBox ItemsSource="{Binding ParserKeys}" SelectedItem="{Binding ParserKey}" Padding="6,4" Margin="0,2,0,0"/>
+                            </StackPanel>
+                            <StackPanel Margin="6,0,0,0">
+                                <TextBlock Text="Kiểu cắt khung (Framing)" FontSize="12" Foreground="#475569"/>
+                                <ComboBox ItemsSource="{Binding FramingModes}" SelectedItem="{Binding FramingMode}" Padding="6,4" Margin="0,2,0,0"/>
+                            </StackPanel>
+                        </UniformGrid>
+
+                        <TextBlock Text="ExtractionRulesJson (quy tắc trường ID)" FontSize="12" Foreground="#475569"/>
+                        <TextBox Text="{Binding ExtractionRulesJson, UpdateSourceTrigger=PropertyChanged}"
+                                 FontFamily="Consolas" Height="56" TextWrapping="Wrap" AcceptsReturn="True" Padding="6,4" Margin="0,2,0,8"/>
+
+                        <UniformGrid Columns="2" Margin="0,0,0,8">
+                            <StackPanel Margin="0,0,6,0">
+                                <TextBlock Text="Độ dài tối thiểu" FontSize="12" Foreground="#475569"/>
+                                <TextBox Text="{Binding MinIdLength, UpdateSourceTrigger=PropertyChanged}" Padding="6,4" Margin="0,2,0,0"/>
+                            </StackPanel>
+                            <StackPanel Margin="6,0,0,0">
+                                <TextBlock Text="Độ dài tối đa" FontSize="12" Foreground="#475569"/>
+                                <TextBox Text="{Binding MaxIdLength, UpdateSourceTrigger=PropertyChanged}" Padding="6,4" Margin="0,2,0,0"/>
+                            </StackPanel>
+                        </UniformGrid>
+
+                        <TextBlock Text="Regex ký tự hợp lệ" FontSize="12" Foreground="#475569"/>
+                        <TextBox Text="{Binding AllowedPattern, UpdateSourceTrigger=PropertyChanged}" FontFamily="Consolas" Padding="6,4" Margin="0,2,0,10"/>
+
+                        <CheckBox Content="Xác nhận đạt chuẩn Production (chỉ lưu được sau khi Sandbox ĐẠT)"
+                                  IsChecked="{Binding IsVerifiedForProduction}" FontWeight="SemiBold" Margin="0,0,0,12"/>
+
+                        <Button Content="Lưu Parser Profile" Command="{Binding SaveProfileCommand}"
+                                Padding="14,7" Background="#0A66C2" Foreground="White" BorderThickness="0" FontWeight="SemiBold" HorizontalAlignment="Right"/>
+                    </StackPanel>
+                </ScrollViewer>
+            </Border>
+
+            <!-- Cột phải: X-Ray + Sandbox -->
+            <Grid Grid.Column="2">
+                <Grid.RowDefinitions>
+                    <RowDefinition Height="1*"/>
+                    <RowDefinition Height="12"/>
+                    <RowDefinition Height="1.15*"/>
+                </Grid.RowDefinitions>
+
+                <!-- X-Ray Hex / ASCII -->
+                <Border Grid.Row="0" Background="White" CornerRadius="8" BorderBrush="#DCE4EE" BorderThickness="1" Padding="14">
+                    <DockPanel>
+                        <StackPanel DockPanel.Dock="Top" Margin="0,0,0,8">
+                            <TextBlock Text="Máy X-Ray gói tin (Hex &amp; ASCII - Tạm thời trong RAM)" FontSize="14" FontWeight="SemiBold" Foreground="#0F2942" Margin="0,0,0,6"/>
+                            <WrapPanel Orientation="Horizontal">
+                                <ComboBox ItemsSource="{Binding Devices}" SelectedItem="{Binding SelectedXRayDevice}"
+                                          DisplayMemberPath="DeviceName" Width="190" Padding="6,4" Margin="0,0,8,4"/>
+                                <Button Content="Bật X-Ray (10p)" Command="{Binding EnableXRayCommand}"
+                                        Padding="10,5" Margin="0,0,6,4" Background="#0F766E" Foreground="White" BorderThickness="0"/>
+                                <Button Content="Tắt &amp; Xóa RAM" Command="{Binding DisableXRayCommand}"
+                                        Padding="10,5" Margin="0,0,6,4" Background="#E2E8F0" Foreground="#1E293B" BorderThickness="0"/>
+                                <Button Content="Chụp mẫu ➔ Sandbox" Command="{Binding CaptureLatestToSandboxCommand}"
+                                        Padding="10,5" Margin="0,0,0,4" Background="#7C3AED" Foreground="White" BorderThickness="0"/>
+                            </WrapPanel>
+                            <TextBlock Text="{Binding XRayAdvisorText}" FontSize="11.5" Foreground="#0369A1" TextWrapping="Wrap" Margin="0,4,0,0"/>
+                        </StackPanel>
+
+                        <UniformGrid Columns="2">
+                            <TextBox Text="{Binding XRayHexText, Mode=OneWay}" IsReadOnly="True" FontFamily="Consolas" FontSize="11.5"
+                                     Background="#0F172A" Foreground="#38BDF8" TextWrapping="Wrap" VerticalScrollBarVisibility="Auto" Padding="8" Margin="0,0,5,0"/>
+                            <TextBox Text="{Binding XRayAsciiText, Mode=OneWay}" IsReadOnly="True" FontFamily="Consolas" FontSize="11.5"
+                                     Background="#0F172A" Foreground="#4ADE80" TextWrapping="Wrap" VerticalScrollBarVisibility="Auto" Padding="8" Margin="5,0,0,0"/>
+                        </UniformGrid>
+                    </DockPanel>
+                </Border>
+
+                <!-- Bàn kiểm thử Sandbox -->
+                <Border Grid.Row="2" Background="White" CornerRadius="8" BorderBrush="#DCE4EE" BorderThickness="1" Padding="14">
+                    <DockPanel>
+                        <DockPanel DockPanel.Dock="Top" Margin="0,0,0,8">
+                            <TextBlock DockPanel.Dock="Left" Text="Bàn kiểm thử Parser (Sandbox Gate)" FontSize="14" FontWeight="SemiBold" Foreground="#0F2942" VerticalAlignment="Center"/>
+                            <StackPanel DockPanel.Dock="Right" Orientation="Horizontal">
+                                <ComboBox ItemsSource="{Binding IdentifierTypes}" SelectedItem="{Binding SandboxTargetType}" Width="125" Padding="6,4" Margin="0,0,8,0"/>
+                                <Button Content="Chạy thử Parser" Command="{Binding RunSandboxTestCommand}"
+                                        Padding="12,5" Background="#16A34A" Foreground="White" BorderThickness="0" FontWeight="SemiBold"/>
+                            </StackPanel>
+                        </DockPanel>
+
+                        <Border DockPanel.Dock="Bottom" Background="#F8FAFC" BorderBrush="#CBD5E1" BorderThickness="1" CornerRadius="5" Padding="10,8" Margin="0,8,0,0">
+                            <TextBlock Text="{Binding SandboxResultSummary}" FontSize="12" FontWeight="SemiBold" Foreground="#0F2942" TextWrapping="Wrap"/>
+                        </Border>
+
+                        <TextBox Text="{Binding SandboxSampleInput, UpdateSourceTrigger=PropertyChanged}"
+                                 FontFamily="Consolas" FontSize="12" AcceptsReturn="True" TextWrapping="Wrap"
+                                 VerticalScrollBarVisibility="Auto" Padding="8"/>
+                    </DockPanel>
+                </Border>
+            </Grid>
+        </Grid>
+
+        <Border Grid.Row="2" Margin="0,10,0,0" Padding="12,8" CornerRadius="6" Background="#E8F1FA" BorderBrush="#C4DCF5" BorderThickness="1">
+            <TextBlock Text="{Binding StatusMessage}" FontSize="12.5" Foreground="#0F2942"/>
+        </Border>
+    </Grid>
+</UserControl>
