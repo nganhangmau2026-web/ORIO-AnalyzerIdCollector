@@ -83,8 +83,7 @@ public sealed class IdMonitorViewModel : ObservableObject, IDisposable
         CopySelectedIdCommand = new RelayCommand(CopySelectedId);
         ExportCsvCommand = new AsyncRelayCommand(ExportCsvAsync);
 
-        _idSub = eventBus.Subscribe<IdCapturedDomainEvent>(_ =>
-            Application.Current?.Dispatcher.BeginInvoke(new Action(() => _ = LoadAsync())));
+        _idSub = eventBus.Subscribe<IdCapturedDomainEvent>(_ => ScheduleLoad());
     }
 
     public ObservableCollection<IdEventRowItem> Rows { get; }
@@ -208,6 +207,11 @@ public sealed class IdMonitorViewModel : ObservableObject, IDisposable
 
         await CsvExportService.ExportIdEventsAsync(dialog.FileName, Rows.Select(r => r.Entity), CancellationToken.None);
         StatusMessage = $"Đã xuất {Rows.Count} bản ghi ra CSV (giữ nguyên số 0 đầu): {dialog.FileName}";
+    }
+
+    private void ScheduleLoad()
+    {
+        Application.Current?.Dispatcher.BeginInvoke(new Action(() => _ = LoadAsync()));
     }
 
     public void Dispose() => _idSub.Dispose();
