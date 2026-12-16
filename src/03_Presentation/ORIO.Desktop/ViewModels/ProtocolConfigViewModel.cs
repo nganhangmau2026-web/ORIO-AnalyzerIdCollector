@@ -28,11 +28,11 @@ public sealed class ProtocolConfigViewModel : ObservableObject, IDisposable
     private string _profileName = string.Empty;
     private string _parserKey = "ASTM_E1394";
     private FramingMode _framingMode = FramingMode.StxEtx;
-    private string _frameConfigJson = "{"MaxBufferBytes":65536}";
-    private string _extractionRulesJson = "{"FieldDelimiter":"|","ComponentDelimiter":"^","PatientIdFieldIndex":3,"OrderSampleIdFieldIndex":2}";
+    private string _frameConfigJson = "{\"MaxBufferBytes\":65536}";
+    private string _extractionRulesJson = "{\"FieldDelimiter\":\"|\",\"ComponentDelimiter\":\"^\",\"PatientIdFieldIndex\":3,\"OrderSampleIdFieldIndex\":2}";
     private int _minIdLength = 4;
     private int _maxIdLength = 24;
-    private string _allowedPattern = "^[A-Za-z0-9\-_\.]+$";
+    private string _allowedPattern = "^[A-Za-z0-9\\-_\\.]+$";
     private bool _isVerifiedForProduction;
 
     private DeviceConfiguration? _selectedXRayDevice;
@@ -41,10 +41,7 @@ public sealed class ProtocolConfigViewModel : ObservableObject, IDisposable
     private string _xRayAdvisorText = "Chọn thiết bị và bấm 'Bật soi X-Ray (10 phút)' để quan sát gói tin thật (tự hủy sau 10 phút).";
 
     private IdentifierType _sandboxTargetType = IdentifierType.SampleId;
-    private string _sandboxSampleInput = "1H|\^&|||ROCHE-COBAS
-2P|1||PAT-9988
-3O|1|00012345||^^^TSH
-4R|1|^^^TSH|2.45";
+    private string _sandboxSampleInput = "1H|\\^&|||ROCHE-COBAS\r2P|1||PAT-9988\r3O|1|00012345||^^^TSH\r4R|1|^^^TSH|2.45";
     private string _sandboxResultSummary = "Chưa chạy kiểm thử Sandbox.";
     private bool _sandboxPassed;
     private string _statusMessage = "Mọi Parser Profile mới bắt buộc kiểm thử Sandbox đạt trước khi chuyển sang Production.";
@@ -175,11 +172,11 @@ public sealed class ProtocolConfigViewModel : ObservableObject, IDisposable
         ProfileName = string.Empty;
         ParserKey = "ASTM_E1394";
         FramingMode = FramingMode.StxEtx;
-        FrameConfigJson = "{"MaxBufferBytes":65536}";
-        ExtractionRulesJson = "{"FieldDelimiter":"|","ComponentDelimiter":"^","PatientIdFieldIndex":3,"OrderSampleIdFieldIndex":2}";
+        FrameConfigJson = "{\"MaxBufferBytes\":65536}";
+        ExtractionRulesJson = "{\"FieldDelimiter\":\"|\",\"ComponentDelimiter\":\"^\",\"PatientIdFieldIndex\":3,\"OrderSampleIdFieldIndex\":2}";
         MinIdLength = 4;
         MaxIdLength = 24;
-        AllowedPattern = "^[A-Za-z0-9\-_\.]+$";
+        AllowedPattern = "^[A-Za-z0-9\\-_\\.]+$";
         IsVerifiedForProduction = false;
         SandboxPassed = false;
         StatusMessage = "Đang tạo Parser Profile mới (chưa kiểm chứng).";
@@ -226,7 +223,7 @@ public sealed class ProtocolConfigViewModel : ObservableObject, IDisposable
             .Select(c => $"{c.IdentifierType}='{c.RawValue}' (bỏ qua)"));
 
         SandboxResultSummary =
-            $"ĐẠT SANDBOX ✓ | ID trích xuất: "{validation.Value.Value}" | Độ dài: {validation.Value.Length} | " +
+            $"ĐẠT SANDBOX ✓ | ID trích xuất: \"{validation.Value.Value}\" | Độ dài: {validation.Value.Length} | " +
             $"Giữ số 0 đầu: {(validation.Value.HasLeadingZero ? "CÓ ✓" : "Không có số 0 đầu")} | Đường dẫn: {target.FieldPathDescription}" +
             (string.IsNullOrEmpty(others) ? string.Empty : $" | Trường khác: {others}");
     }
@@ -257,7 +254,7 @@ public sealed class ProtocolConfigViewModel : ObservableObject, IDisposable
             ActorName = Environment.UserName,
             ActionType = "PARSER_PROFILE_SAVED",
             TargetEntity = $"ParserProfile:{entity.ProfileName}",
-            ChangeSummaryJson = $"{{"ParserKey":"{entity.ParserKey}","Verified":{entity.IsVerifiedForProduction.ToString().ToLowerInvariant()}}}",
+            ChangeSummaryJson = $"{{\"ParserKey\":\"{entity.ParserKey}\",\"Verified\":{entity.IsVerifiedForProduction.ToString().ToLowerInvariant()}}}",
             OccurredAtUtc = _timeProvider.GetUtcNow()
         }, CancellationToken.None);
 
@@ -303,7 +300,7 @@ public sealed class ProtocolConfigViewModel : ObservableObject, IDisposable
         }
 
         byte[] latest = frames[^1].RawBytes;
-        SandboxSampleInput = Encoding.UTF8.GetString(latest).Trim('', '', '');
+        SandboxSampleInput = Encoding.UTF8.GetString(latest).Trim('\x02', '\x03', '\x17');
         StatusMessage = $"Đã chụp gói tin gần nhất ({latest.Length} bytes) sang Bàn kiểm thử Sandbox.";
     }
 

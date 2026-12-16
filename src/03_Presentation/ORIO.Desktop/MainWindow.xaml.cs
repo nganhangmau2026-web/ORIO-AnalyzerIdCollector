@@ -34,8 +34,7 @@ public partial class MainWindow : Window
         }
 
         MessageBoxResult answer = MessageBox.Show(
-            "Hiện đang có thiết bị xét nghiệm đang thu thập ID.
-Bạn có chắc chắn muốn dừng an toàn toàn bộ luồng kết nối và thoát ORIO?",
+            "Hiện đang có thiết bị xét nghiệm đang thu thập ID.\nBạn có chắc chắn muốn dừng an toàn toàn bộ luồng kết nối và thoát ORIO?",
             "Xác nhận thoát an toàn (Graceful Shutdown)",
             MessageBoxButton.YesNo,
             MessageBoxImage.Warning);

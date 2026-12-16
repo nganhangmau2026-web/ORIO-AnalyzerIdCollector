@@ -22,7 +22,7 @@ public static class CsvExportService
             string localTime = e.ReceivedAtUtc.ToLocalTime().ToString("yyyy-MM-dd HH:mm:ss");
             string safeId = string.IsNullOrEmpty(e.IdentifierValue)
                 ? string.Empty
-                : $"=""{Escape(e.IdentifierValue)}""";
+                : $"=\"\"{Escape(e.IdentifierValue)}\"\"";
 
             sb.Append(e.EventId).Append(',')
               .Append(Quote(localTime)).Append(',')
@@ -41,8 +41,8 @@ public static class CsvExportService
             .ConfigureAwait(false);
     }
 
-    private static string Quote(string? value) => $""{Escape(value)}"";
+    private static string Quote(string? value) => $"\"{Escape(value)}\"";
 
     private static string Escape(string? value) =>
-        (value ?? string.Empty).Replace(""", """", StringComparison.Ordinal);
+        (value ?? string.Empty).Replace("\"", "\"\"", StringComparison.Ordinal);
 }

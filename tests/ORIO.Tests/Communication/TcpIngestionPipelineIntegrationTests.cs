@@ -32,95 +32,89 @@ public sealed class TcpIngestionPipelineIntegrationTests : IDisposable
     [Fact]
     public async Task EndToEnd_TcpClientTransport_FramesParsesValidatesAndPersistsLeadingZeroIds()
     {
-        // 1. Tạo TCP server cục bộ giả lập máy xét nghiệm trên cổng ngẫu nhiên
         var listener = new TcpListener(IPAddress.Loopback, 0);
         listener.Start();
         try
         {
-        int port = ((IPEndPoint)listener.LocalEndpoint).Port;
+            int port = ((IPEndPoint)listener.LocalEndpoint).Port;
 
-        var services = new ServiceCollection();
-        services.AddOrioCore();
-        services.AddOrioPersistence(_dbPath);
-        services.AddOrioProtocols();
-        services.AddOrioCommunication();
-        services.AddSingleton<IEventBus, NoOpEventBus>();
+            var services = new ServiceCollection();
+            services.AddOrioCore();
+            services.AddOrioPersistence(_dbPath);
+            services.AddOrioProtocols();
+            services.AddOrioCommunication();
+            services.AddSingleton<IEventBus, NoOpEventBus>();
 
-        await using ServiceProvider provider = services.BuildServiceProvider();
+            await using ServiceProvider provider = services.BuildServiceProvider();
 
-        Guid deviceId;
-        using (IServiceScope scope = provider.CreateScope())
-        {
-            await scope.ServiceProvider.GetRequiredService<IDatabaseInitializer>().InitializeAsync(CancellationToken.None);
-
-            var profile = new ParserProfile
+            Guid deviceId;
+            using (IServiceScope scope = provider.CreateScope())
             {
-                ProfileName = "E2E ASTM",
-                ParserKey = AstmE1394Parser.Key,
-                FramingMode = FramingMode.StxEtx,
-                MinIdLength = 4,
-                MaxIdLength = 20,
-                IsVerifiedForProduction = true,
-                CreatedAtUtc = DateTimeOffset.UtcNow,
-                UpdatedAtUtc = DateTimeOffset.UtcNow
-            };
+                await scope.ServiceProvider.GetRequiredService<IDatabaseInitializer>().InitializeAsync(CancellationToken.None);
 
-            var device = new DeviceConfiguration
+                var profile = new ParserProfile
+                {
+                    ProfileName = "E2E ASTM",
+                    ParserKey = AstmE1394Parser.Key,
+                    FramingMode = FramingMode.StxEtx,
+                    MinIdLength = 4,
+                    MaxIdLength = 20,
+                    IsVerifiedForProduction = true,
+                    CreatedAtUtc = DateTimeOffset.UtcNow,
+                    UpdatedAtUtc = DateTimeOffset.UtcNow
+                };
+
+                var device = new DeviceConfiguration
+                {
+                    DeviceCode = "E2E-01",
+                    DeviceName = "Máy Kiểm Thử E2E",
+                    ConnectionType = ConnectionType.SerialToTcpClient,
+                    TcpHost = "127.0.0.1",
+                    TcpPort = port,
+                    ParserProfileId = profile.ProfileId,
+                    TargetIdentifierType = IdentifierType.SampleId,
+                    DuplicateWindowSeconds = 300,
+                    IsEnabled = true,
+                    CreatedAtUtc = DateTimeOffset.UtcNow,
+                    UpdatedAtUtc = DateTimeOffset.UtcNow
+                };
+                deviceId = device.DeviceId;
+
+                await scope.ServiceProvider.GetRequiredService<IParserProfileRepository>().UpsertAsync(profile, CancellationToken.None);
+                await scope.ServiceProvider.GetRequiredService<IDeviceRepository>().AddAsync(device, CancellationToken.None);
+                await scope.ServiceProvider.GetRequiredService<IUnitOfWork>().SaveChangesAsync(CancellationToken.None);
+            }
+
+            IDeviceIngestionOrchestrator orchestrator = provider.GetRequiredService<IDeviceIngestionOrchestrator>();
+            await orchestrator.StartDeviceAsync(deviceId, CancellationToken.None);
+
+            using TcpClient serverSide = await listener.AcceptTcpClientAsync();
+            await using NetworkStream stream = serverSide.GetStream();
+
+            byte[] astm1 = [0x02, .. Encoding.ASCII.GetBytes("1H|\\^&|||SIM\r2P|1||PAT-01\r3O|1|00077889||^^^TSH\r"), 0x03];
+            await stream.WriteAsync(astm1);
+            await stream.FlushAsync();
+            await Task.Delay(250);
+
+            await stream.WriteAsync(astm1);
+            await stream.FlushAsync();
+
+            IReadOnlyList<CapturedIdEvent> saved = Array.Empty<CapturedIdEvent>();
+            for (int i = 0; i < 30; i++)
             {
-                DeviceCode = "E2E-01",
-                DeviceName = "Máy Kiểm Thử E2E",
-                ConnectionType = ConnectionType.SerialToTcpClient,
-                TcpHost = "127.0.0.1",
-                TcpPort = port,
-                ParserProfileId = profile.ProfileId,
-                TargetIdentifierType = IdentifierType.SampleId,
-                DuplicateWindowSeconds = 300,
-                IsEnabled = true,
-                CreatedAtUtc = DateTimeOffset.UtcNow,
-                UpdatedAtUtc = DateTimeOffset.UtcNow
-            };
-            deviceId = device.DeviceId;
+                using IServiceScope checkScope = provider.CreateScope();
+                saved = await checkScope.ServiceProvider.GetRequiredService<IIdEventRepository>()
+                    .QueryAsync(new IdEventFilter(DeviceId: deviceId), CancellationToken.None);
+                if (saved.Count >= 2) break;
+                await Task.Delay(100);
+            }
 
-            await scope.ServiceProvider.GetRequiredService<IParserProfileRepository>().UpsertAsync(profile, CancellationToken.None);
-            await scope.ServiceProvider.GetRequiredService<IDeviceRepository>().AddAsync(device, CancellationToken.None);
-            await scope.ServiceProvider.GetRequiredService<IUnitOfWork>().SaveChangesAsync(CancellationToken.None);
-        }
+            await orchestrator.StopAllAsync();
 
-        IDeviceIngestionOrchestrator orchestrator = provider.GetRequiredService<IDeviceIngestionOrchestrator>();
-        await orchestrator.StartDeviceAsync(deviceId, CancellationToken.None);
-
-        // 2. Chấp nhận kết nối từ ORIO và gửi 2 khung tin (1 gốc + 1 trùng lặp)
-        using TcpClient serverSide = await listener.AcceptTcpClientAsync();
-        await using NetworkStream stream = serverSide.GetStream();
-
-        byte[] astm1 = [0x02, .. Encoding.ASCII.GetBytes("1H|\^&|||SIM
-2P|1||PAT-01
-3O|1|00077889||^^^TSH
-"), 0x03];
-        await stream.WriteAsync(astm1);
-        await stream.FlushAsync();
-        await Task.Delay(250);
-
-        await stream.WriteAsync(astm1); // Gửi lặp cùng ID
-        await stream.FlushAsync();
-
-        // 3. Chờ tối đa 3 giây để Consumer lưu đủ 2 bản ghi vào SQLite
-        IReadOnlyList<CapturedIdEvent> saved = Array.Empty<CapturedIdEvent>();
-        for (int i = 0; i < 30; i++)
-        {
-            using IServiceScope checkScope = provider.CreateScope();
-            saved = await checkScope.ServiceProvider.GetRequiredService<IIdEventRepository>()
-                .QueryAsync(new IdEventFilter(DeviceId: deviceId), CancellationToken.None);
-            if (saved.Count >= 2) break;
-            await Task.Delay(100);
-        }
-
-        await orchestrator.StopAllAsync();
-
-        Assert.Equal(2, saved.Count);
-        Assert.All(saved, e => Assert.Equal("00077889", e.IdentifierValue));
-        Assert.Contains(saved, e => e.DuplicateStatus == DuplicateStatus.Unique);
-        Assert.Contains(saved, e => e.DuplicateStatus == DuplicateStatus.DuplicateInWindow);
+            Assert.Equal(2, saved.Count);
+            Assert.All(saved, e => Assert.Equal("00077889", e.IdentifierValue));
+            Assert.Contains(saved, e => e.DuplicateStatus == DuplicateStatus.Unique);
+            Assert.Contains(saved, e => e.DuplicateStatus == DuplicateStatus.DuplicateInWindow);
         }
         finally
         {

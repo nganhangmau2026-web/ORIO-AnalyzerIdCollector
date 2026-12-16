@@ -128,8 +128,7 @@ public sealed class SystemLogsViewModel : ObservableObject
     private async Task RunReconciliationAsync()
     {
         string[] referenceIds = (MiddlewareIdsText ?? string.Empty)
-            .Split(['', '
-', ',', ';', '	'], StringSplitOptions.RemoveEmptyEntries);
+            .Split(['\r', '\n', ',', ';', '\t'], StringSplitOptions.RemoveEmptyEntries);
 
         DateTime todayLocal = _timeProvider.GetUtcNow().ToLocalTime().Date;
         DateTimeOffset fromUtc = new DateTimeOffset(todayLocal, TimeZoneInfo.Local.GetUtcOffset(todayLocal)).ToUniversalTime();
@@ -160,8 +159,7 @@ public sealed class SystemLogsViewModel : ObservableObject
         HealthSummary =
             $"Trạng thái: {(report.IsHealthy ? "KHỎE MẠNH (OK)" : "CẢNH BÁO")} | " +
             $"PRAGMA quick_check: {report.IntegrityResult} | Journal Mode: {report.JournalMode.ToUpperInvariant()} | " +
-            $"Dung lượng: {report.DatabaseSizeBytes / 1024.0:0.0} KB | Thiết bị: {report.TotalDevices} | Tổng sự kiện ID: {report.TotalCapturedEvents}
-" +
+            $"Dung lượng: {report.DatabaseSizeBytes / 1024.0:0.0} KB | Thiết bị: {report.TotalDevices} | Tổng sự kiện ID: {report.TotalCapturedEvents}\n" +
             $"Đường dẫn DB: {report.DatabasePath}";
     }
 

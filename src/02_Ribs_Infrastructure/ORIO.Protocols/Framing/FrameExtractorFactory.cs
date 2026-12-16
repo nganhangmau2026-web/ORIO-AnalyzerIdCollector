@@ -12,11 +12,9 @@ public sealed class FrameExtractorFactory : IFrameExtractorFactory
 
         return mode switch
         {
-            FramingMode.Cr => new DelimiterFramer(FramingMode.Cr, [(byte)''], config.MaxBufferBytes),
-            FramingMode.Lf => new DelimiterFramer(FramingMode.Lf, [(byte)'
-'], config.MaxBufferBytes),
-            FramingMode.CrLf => new DelimiterFramer(FramingMode.CrLf, [(byte)'', (byte)'
-'], config.MaxBufferBytes),
+            FramingMode.Cr => new DelimiterFramer(FramingMode.Cr, [(byte)'\r'], config.MaxBufferBytes),
+            FramingMode.Lf => new DelimiterFramer(FramingMode.Lf, [(byte)'\n'], config.MaxBufferBytes),
+            FramingMode.CrLf => new DelimiterFramer(FramingMode.CrLf, [(byte)'\r', (byte)'\n'], config.MaxBufferBytes),
             FramingMode.StxEtx => new StxEtxFramer(config.MaxBufferBytes),
             FramingMode.FixedLength => new FixedLengthFramer(config.FixedLength),
             FramingMode.IdleTimeout => new IdleTimeoutFramer(config.IdleGapMs, config.MaxBufferBytes),
@@ -24,8 +22,7 @@ public sealed class FrameExtractorFactory : IFrameExtractorFactory
                 FramingMode.Custom,
                 DelimiterFramer.ResolveCustomDelimiter(config.CustomDelimiter),
                 config.MaxBufferBytes),
-            _ => new DelimiterFramer(FramingMode.CrLf, [(byte)'', (byte)'
-'], config.MaxBufferBytes)
+            _ => new DelimiterFramer(FramingMode.CrLf, [(byte)'\r', (byte)'\n'], config.MaxBufferBytes)
         };
     }
 

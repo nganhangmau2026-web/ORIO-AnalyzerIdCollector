@@ -14,9 +14,9 @@ public sealed class ReconciliationServiceTests
 
         ReconciliationResult result = service.Compare(middlewareIds, orioIds);
 
-        Assert.Equal(["00010001", "00010002"], result.MatchedIds);
-        Assert.Equal(["00010003"], result.MissingInOrio);
-        Assert.Equal(["00010099"], result.ExtraInOrio);
+        Assert.Equal(new[] { "00010001", "00010002" }, result.MatchedIds);
+        Assert.Equal("00010003", Assert.Single(result.MissingInOrio));
+        Assert.Equal("00010099", Assert.Single(result.ExtraInOrio));
         Assert.Equal(66.67, result.MatchRatePercent);
     }
 }

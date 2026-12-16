@@ -32,8 +32,7 @@ public partial class App : Application
         catch (Exception ex)
         {
             MessageBox.Show(
-                $"Không thể khởi động ORIO – ANALYZER ID COLLECTOR:
-{ex.Message}",
+                $"Không thể khởi động ORIO – ANALYZER ID COLLECTOR:\n{ex.Message}",
                 "Lỗi khởi động hệ thống",
                 MessageBoxButton.OK,
                 MessageBoxImage.Error);

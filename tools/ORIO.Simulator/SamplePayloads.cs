@@ -10,11 +10,11 @@ public static class SamplePayloads
     public static byte[] BuildAstmSample(string sampleId, string patientId)
     {
         string body =
-            $"1H|\^&|||ROCHE-COBAS^SIM|||||HOST||P|1" +
-            $"2P|1||{patientId}||NGUYEN^VAN A" +
-            $"3O|1|{sampleId}||^^^TSH|R" +
-            $"4R|1|^^^TSH|2.45|uIU/mL" +
-            $"5L|1|N";
+            $"1H|\\^&|||ROCHE-COBAS^SIM|||||HOST||P|1\r" +
+            $"2P|1||{patientId}||NGUYEN^VAN A\r" +
+            $"3O|1|{sampleId}||^^^TSH|R\r" +
+            $"4R|1|^^^TSH|2.45|uIU/mL\r" +
+            $"5L|1|N\r";
 
         byte[] content = Encoding.ASCII.GetBytes(body);
         byte[] packet = new byte[content.Length + 2];
@@ -30,11 +30,10 @@ public static class SamplePayloads
     public static byte[] BuildHl7Sample(string sampleId, string patientId)
     {
         string msg =
-            $"MSH|^~\&|SYSMEX|LAB|ORIO|HOSP|20261216101500||ORU^R01|MSG001|P|2.5" +
-            $"PID|1||{patientId}||TRAN^THI B" +
-            $"OBR|1||{sampleId}|CBC^Complete Blood Count" +
-            $"OBX|1|NM|WBC||6.8|10^9/L
-";
+            $"MSH|^~\\&|SYSMEX|LAB|ORIO|HOSP|20261216101500||ORU^R01|MSG001|P|2.5\r" +
+            $"PID|1||{patientId}||TRAN^THI B\r" +
+            $"OBR|1||{sampleId}|CBC^Complete Blood Count\r" +
+            $"OBX|1|NM|WBC||6.8|10^9/L\r\n";
 
         return Encoding.UTF8.GetBytes(msg);
     }
@@ -44,8 +43,7 @@ public static class SamplePayloads
     /// </summary>
     public static byte[] BuildCustomTextSample(string sampleId)
     {
-        string msg = $"SEQ=991204;RACK=04;POS=12;SID={sampleId};GLU=5.2;LOT=88776655
-";
+        string msg = $"SEQ=991204;RACK=04;POS=12;SID={sampleId};GLU=5.2;LOT=88776655\r\n";
         return Encoding.ASCII.GetBytes(msg);
     }
 
@@ -54,7 +52,7 @@ public static class SamplePayloads
     /// </summary>
     public static byte[] BuildMalformedAstm()
     {
-        byte[] content = Encoding.ASCII.GetBytes("1H|\^&|||ROCHE-COBAS2R|1|^^^GLU|99988877|mmol/L");
+        byte[] content = Encoding.ASCII.GetBytes("1H|\\^&|||ROCHE-COBAS\r2R|1|^^^GLU|99988877|mmol/L\r");
         byte[] packet = new byte[content.Length + 2];
         packet[0] = 0x02;
         Buffer.BlockCopy(content, 0, packet, 1, content.Length);

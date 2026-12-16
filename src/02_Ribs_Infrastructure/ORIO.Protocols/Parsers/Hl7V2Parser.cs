@@ -20,8 +20,7 @@ public sealed class Hl7V2Parser : IProtocolParser
         IdentifierType targetIdentifierType)
     {
         string text = Encoding.UTF8.GetString(frame.FrameBytes.Span)
-            .Trim('', '', '', '
-', ' ');
+            .Trim('\x0B', '\x1C', '\r', '\n', ' ');
 
         if (string.IsNullOrWhiteSpace(text))
         {
@@ -31,8 +30,7 @@ public sealed class Hl7V2Parser : IProtocolParser
         Hl7Rules rules = ParseRules(profile.ExtractionRulesJson);
         List<ExtractedIdentifierCandidate> candidates = [];
 
-        string[] segments = text.Split(['', '
-'], StringSplitOptions.RemoveEmptyEntries);
+        string[] segments = text.Split(['\r', '\n'], StringSplitOptions.RemoveEmptyEntries);
         foreach (string rawSegment in segments)
         {
             string segment = rawSegment.Trim();

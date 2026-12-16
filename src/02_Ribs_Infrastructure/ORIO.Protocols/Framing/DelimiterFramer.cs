@@ -84,15 +84,13 @@ public sealed class DelimiterFramer : IFrameExtractor
     {
         if (string.IsNullOrEmpty(customText))
         {
-            return [(byte)'', (byte)'
-'];
+            return [(byte)'\r', (byte)'\n'];
         }
 
         string unescaped = customText
-            .Replace("\r", "", StringComparison.Ordinal)
-            .Replace("\n", "
-", StringComparison.Ordinal)
-            .Replace("\t", "	", StringComparison.Ordinal);
+            .Replace("\\r", "\r", StringComparison.Ordinal)
+            .Replace("\\n", "\n", StringComparison.Ordinal)
+            .Replace("\\t", "\t", StringComparison.Ordinal);
 
         return Encoding.ASCII.GetBytes(unescaped);
     }

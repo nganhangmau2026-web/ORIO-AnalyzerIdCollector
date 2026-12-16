@@ -38,11 +38,11 @@ public sealed class SimulatorPresetSeeder
                 ProfileName = "SIM - ASTM E1394 (STX/ETX)",
                 ParserKey = AstmE1394Parser.Key,
                 FramingMode = FramingMode.StxEtx,
-                FrameConfigJson = "{"MaxBufferBytes":65536}",
-                ExtractionRulesJson = "{"FieldDelimiter":"|","ComponentDelimiter":"^","PatientIdFieldIndex":3,"OrderSampleIdFieldIndex":2}",
+                FrameConfigJson = "{\"MaxBufferBytes\":65536}",
+                ExtractionRulesJson = "{\"FieldDelimiter\":\"|\",\"ComponentDelimiter\":\"^\",\"PatientIdFieldIndex\":3,\"OrderSampleIdFieldIndex\":2}",
                 MinIdLength = 4,
                 MaxIdLength = 24,
-                AllowedCharactersPattern = "^[A-Za-z0-9\-_]+$",
+                AllowedCharactersPattern = "^[A-Za-z0-9\\-_]+$",
                 IsVerifiedForProduction = true,
                 CreatedAtUtc = now,
                 UpdatedAtUtc = now
@@ -54,11 +54,11 @@ public sealed class SimulatorPresetSeeder
                 ProfileName = "SIM - HL7 v2.x (CRLF)",
                 ParserKey = Hl7V2Parser.Key,
                 FramingMode = FramingMode.CrLf,
-                FrameConfigJson = "{"MaxBufferBytes":65536}",
-                ExtractionRulesJson = "{"FieldDelimiter":"|","ComponentDelimiter":"^","PidPatientFieldIndex":3,"ObrSampleFieldIndex":3}",
+                FrameConfigJson = "{\"MaxBufferBytes\":65536}",
+                ExtractionRulesJson = "{\"FieldDelimiter\":\"|\",\"ComponentDelimiter\":\"^\",\"PidPatientFieldIndex\":3,\"ObrSampleFieldIndex\":3}",
                 MinIdLength = 4,
                 MaxIdLength = 24,
-                AllowedCharactersPattern = "^[A-Za-z0-9\-_]+$",
+                AllowedCharactersPattern = "^[A-Za-z0-9\\-_]+$",
                 IsVerifiedForProduction = true,
                 CreatedAtUtc = now,
                 UpdatedAtUtc = now
@@ -70,11 +70,11 @@ public sealed class SimulatorPresetSeeder
                 ProfileName = "SIM - Custom Text SID (CRLF)",
                 ParserKey = RegexTextParser.Key,
                 FramingMode = FramingMode.CrLf,
-                FrameConfigJson = "{"MaxBufferBytes":65536}",
-                ExtractionRulesJson = "{"Pattern":"SID=(?<id>[0-9A-Za-z\\-]+)","GroupName":"id"}",
+                FrameConfigJson = "{\"MaxBufferBytes\":65536}",
+                ExtractionRulesJson = "{\"Pattern\":\"SID=(?<id>[0-9A-Za-z\\\\-]+)\",\"GroupName\":\"id\"}",
                 MinIdLength = 4,
                 MaxIdLength = 24,
-                AllowedCharactersPattern = "^[A-Za-z0-9\-_]+$",
+                AllowedCharactersPattern = "^[A-Za-z0-9\\-_]+$",
                 IsVerifiedForProduction = true,
                 CreatedAtUtc = now,
                 UpdatedAtUtc = now
@@ -158,7 +158,7 @@ public sealed class SimulatorPresetSeeder
                 ActorName = Environment.UserName,
                 ActionType = "SIMULATOR_PRESETS_SEEDED",
                 TargetEntity = "Devices",
-                ChangeSummaryJson = $"{{"AddedDevices":{addedCount}}}",
+                ChangeSummaryJson = $"{{\"AddedDevices\":{addedCount}}}",
                 OccurredAtUtc = now
             }, cancellationToken).ConfigureAwait(false);
 

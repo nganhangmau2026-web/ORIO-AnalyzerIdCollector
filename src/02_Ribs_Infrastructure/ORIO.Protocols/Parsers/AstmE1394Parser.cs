@@ -29,8 +29,7 @@ public sealed class AstmE1394Parser : IProtocolParser
         AstmRules rules = ParseRules(profile.ExtractionRulesJson);
         List<ExtractedIdentifierCandidate> candidates = [];
 
-        string[] lines = text.Split(['', '
-'], StringSplitOptions.RemoveEmptyEntries);
+        string[] lines = text.Split(['\r', '\n'], StringSplitOptions.RemoveEmptyEntries);
         foreach (string rawLine in lines)
         {
             string line = StripFrameNumberPrefix(rawLine.Trim());
@@ -97,7 +96,6 @@ public sealed class AstmE1394Parser : IProtocolParser
 
     private static string StripFrameNumberPrefix(string line)
     {
-        // ASTM khung thường bắt đầu bằng 1 chữ số thứ tự frame (0..7) trước ký tự loại bản ghi (H, P, O, R, L)
         if (line.Length >= 3 && char.IsDigit(line[0]) && char.IsLetter(line[1]) && line[2] == '|')
         {
             return line[1..];

@@ -15,7 +15,7 @@ public sealed class ProtocolParserTests
         var parser = new AstmE1394Parser();
         var profile = new ParserProfile { ParserKey = AstmE1394Parser.Key, IsVerifiedForProduction = true };
 
-        string validAstm = "1H|\^&|||COBAS2P|1||PAT-9988773O|1|00055443||^^^TSH4R|1|^^^TSH|12345678";
+        string validAstm = "1H|\\^&|||COBAS\r2P|1||PAT-998877\r3O|1|00055443||^^^TSH\r4R|1|^^^TSH|12345678\r";
         var validFrame = new RawFrame(Guid.NewGuid(), Encoding.ASCII.GetBytes(validAstm), DateTimeOffset.UtcNow, "COM3");
 
         ProtocolParseOutcome sampleResult = parser.Parse(validFrame, profile, IdentifierType.SampleId);
@@ -26,8 +26,7 @@ public sealed class ProtocolParserTests
         Assert.Equal(ParseStatus.Success, patientResult.Status);
         Assert.Equal("PAT-998877", patientResult.Candidates.First(c => c.IdentifierType == IdentifierType.PatientId).RawValue);
 
-        // Bản tin thiếu dòng O (chỉ có nhiều số ở kết quả R) -> PHẢI Unparsed
-        string missingOrder = "1H|\^&|||COBAS2R|1|^^^GLU|88776655";
+        string missingOrder = "1H|\\^&|||COBAS\r2R|1|^^^GLU|88776655\r";
         var missingFrame = new RawFrame(Guid.NewGuid(), Encoding.ASCII.GetBytes(missingOrder), DateTimeOffset.UtcNow, "COM3");
         ProtocolParseOutcome missingOutcome = parser.Parse(missingFrame, profile, IdentifierType.SampleId);
         Assert.Equal(ParseStatus.Unparsed, missingOutcome.Status);
@@ -38,7 +37,7 @@ public sealed class ProtocolParserTests
     {
         var parser = new Hl7V2Parser();
         var profile = new ParserProfile { ParserKey = Hl7V2Parser.Key, IsVerifiedForProduction = true };
-        string hl7 = "MSH|^~\&|SYS|LAB|ORIO|H|20261216||ORU^R01|1|P|2.5PID|1||BN-776655OBR|1||00991122|CBC";
+        string hl7 = "MSH|^~\\&|SYS|LAB|ORIO|H|20261216||ORU^R01|1|P|2.5\rPID|1||BN-776655\rOBR|1||00991122|CBC\r";
         var frame = new RawFrame(Guid.NewGuid(), Encoding.UTF8.GetBytes(hl7), DateTimeOffset.UtcNow, "TCP");
 
         ProtocolParseOutcome outcome = parser.Parse(frame, profile, IdentifierType.SampleId);
@@ -53,7 +52,7 @@ public sealed class ProtocolParserTests
         var profile = new ParserProfile
         {
             ParserKey = RegexTextParser.Key,
-            ExtractionRulesJson = "{"Pattern":"SID=(?<id>[0-9A-Za-z\\-]+)","GroupName":"id"}",
+            ExtractionRulesJson = "{\"Pattern\":\"SID=(?<id>[0-9A-Za-z\\\\-]+)\",\"GroupName\":\"id\"}",
             IsVerifiedForProduction = true
         };
 

@@ -14,7 +14,7 @@ public sealed class ParserProfile
 
     public int MinIdLength { get; set; } = 3;
     public int MaxIdLength { get; set; } = 32;
-    public string? AllowedCharactersPattern { get; set; } = "^[A-Za-z0-9\-_\.]+$";
+    public string? AllowedCharactersPattern { get; set; } = "^[A-Za-z0-9\\-_\\.]+$";
 
     public bool IsVerifiedForProduction { get; set; }
 
