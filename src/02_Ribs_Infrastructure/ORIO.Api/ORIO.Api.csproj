@@ -1,0 +1,16 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <TargetFramework>net10.0</TargetFramework>
+    <RootNamespace>ORIO.Api</RootNamespace>
+    <AssemblyName>ORIO.Api</AssemblyName>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <FrameworkReference Include="Microsoft.AspNetCore.App" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="..\..\01_Spine\ORIO.Core\ORIO.Core.csproj" />
+    <ProjectReference Include="..\ORIO.Communication\ORIO.Communication.csproj" />
+  </ItemGroup>
+</Project>

@@ -1,0 +1,102 @@
+<UserControl x:Class="ORIO.Desktop.Views.DeviceMonitorView"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             Background="#F4F7FA">
+    <Grid Margin="20">
+        <Grid.RowDefinitions>
+            <RowDefinition Height="Auto"/>
+            <RowDefinition Height="*"/>
+            <RowDefinition Height="Auto"/>
+        </Grid.RowDefinitions>
+
+        <DockPanel Grid.Row="0" Margin="0,0,0,14">
+            <StackPanel DockPanel.Dock="Left">
+                <TextBlock Text="Giám sát thiết bị (Device Monitor)" FontSize="22" FontWeight="SemiBold" Foreground="#0F2942"/>
+                <TextBlock Text="Mỗi thiết bị chạy trên một Worker và bộ đệm hàng đợi độc lập; lỗi 1 máy không ảnh hưởng máy còn lại."
+                           FontSize="12.5" Foreground="#5B6B7C" Margin="0,2,0,0"/>
+            </StackPanel>
+            <StackPanel DockPanel.Dock="Right" Orientation="Horizontal" VerticalAlignment="Center">
+                <Button Content="Kết nối tất cả" Command="{Binding ConnectAllCommand}"
+                        Padding="14,7" Margin="0,0,8,0" Background="#16A34A" Foreground="White" BorderThickness="0" FontWeight="SemiBold"/>
+                <Button Content="Ngắt tất cả" Command="{Binding DisconnectAllCommand}"
+                        Padding="14,7" Margin="0,0,8,0" Background="#DC2626" Foreground="White" BorderThickness="0" FontWeight="SemiBold"/>
+                <Button Content="Làm mới" Command="{Binding RefreshCommand}"
+                        Padding="12,7" Background="White" Foreground="#1E293B" BorderBrush="#CBD5E1" BorderThickness="1"/>
+            </StackPanel>
+        </DockPanel>
+
+        <ScrollViewer Grid.Row="1" VerticalScrollBarVisibility="Auto">
+            <ItemsControl ItemsSource="{Binding DeviceCards}">
+                <ItemsControl.ItemsPanel>
+                    <ItemsPanelTemplate>
+                        <WrapPanel Orientation="Horizontal"/>
+                    </ItemsPanelTemplate>
+                </ItemsControl.ItemsPanel>
+                <ItemsControl.ItemTemplate>
+                    <DataTemplate>
+                        <Border Width="345" Background="White" CornerRadius="8" BorderBrush="#DCE4EE" BorderThickness="1" Padding="15" Margin="0,0,14,14">
+                            <StackPanel>
+                                <DockPanel Margin="0,0,0,6">
+                                    <TextBlock DockPanel.Dock="Left" Text="{Binding DeviceCode}" FontSize="15" FontWeight="Bold" Foreground="#0F2942"/>
+                                    <Border DockPanel.Dock="Right" Background="{Binding StatusBadgeColor}" CornerRadius="4" Padding="8,2">
+                                        <TextBlock Text="{Binding Status}" FontSize="11.5" FontWeight="SemiBold" Foreground="White"/>
+                                    </Border>
+                                </DockPanel>
+
+                                <TextBlock Text="{Binding DeviceName}" FontSize="13.5" FontWeight="SemiBold" Foreground="#334155" Margin="0,0,0,6"/>
+                                <TextBlock FontSize="12" Foreground="#475569">
+                                    <Run Text="Kết nối: "/><Run Text="{Binding ConnectionTypeText, Mode=OneWay}"/>
+                                    <Run Text=" | "/><Run Text="{Binding EndpointDisplay, Mode=OneWay}"/>
+                                    <Run Text=" | "/><Run Text="{Binding BaudRateText, Mode=OneWay}"/>
+                                </TextBlock>
+
+                                <Border Background="#F8FAFC" CornerRadius="5" Padding="9,7" Margin="0,8,0,8" BorderBrush="#E2E8F0" BorderThickness="1">
+                                    <StackPanel>
+                                        <TextBlock FontSize="12" Foreground="#0F2942">
+                                            <Run Text="ID hợp lệ: " FontWeight="SemiBold"/><Run Text="{Binding ValidIdsCount, Mode=OneWay}"/>
+                                            <Run Text=" | Trùng: "/><Run Text="{Binding DuplicateIdsCount, Mode=OneWay}"/>
+                                            <Run Text=" | Lỗi/Chưa PT: "/><Run Text="{Binding UnparsedOrErrorCount, Mode=OneWay}"/>
+                                        </TextBlock>
+                                        <TextBlock FontSize="11.5" Foreground="#64748B" Margin="0,3,0,0">
+                                            <Run Text="Phễu byte: Chunk="/><Run Text="{Binding ChunksReceived, Mode=OneWay}"/>
+                                            <Run Text=" → Khung="/><Run Text="{Binding FramesExtracted, Mode=OneWay}"/>
+                                        </TextBlock>
+                                        <TextBlock FontSize="11.5" Foreground="#0369A1" Margin="0,3,0,0">
+                                            <Run Text="ID gần nhất: " FontWeight="SemiBold"/><Run Text="{Binding LastCapturedId, Mode=OneWay}"/>
+                                            <Run Text=" ("/><Run Text="{Binding LastReceivedDisplay, Mode=OneWay}"/><Run Text=")"/>
+                                        </TextBlock>
+                                    </StackPanel>
+                                </Border>
+
+                                <TextBlock Text="{Binding StatusNote}" FontSize="11.5" Foreground="#64748B" TextWrapping="Wrap" Margin="0,0,0,8"/>
+
+                                <WrapPanel Orientation="Horizontal">
+                                    <Button Content="Kết nối"
+                                            Command="{Binding DataContext.ConnectDeviceCommand, RelativeSource={RelativeSource AncestorType=UserControl}}"
+                                            CommandParameter="{Binding DeviceId}"
+                                            Padding="9,5" Margin="0,0,6,6" Background="#0A66C2" Foreground="White" BorderThickness="0"/>
+                                    <Button Content="Ngắt"
+                                            Command="{Binding DataContext.DisconnectDeviceCommand, RelativeSource={RelativeSource AncestorType=UserControl}}"
+                                            CommandParameter="{Binding DeviceId}"
+                                            Padding="9,5" Margin="0,0,6,6" Background="#E2E8F0" Foreground="#1E293B" BorderThickness="0"/>
+                                    <Button Content="Kết nối lại"
+                                            Command="{Binding DataContext.ReconnectDeviceCommand, RelativeSource={RelativeSource AncestorType=UserControl}}"
+                                            CommandParameter="{Binding DeviceId}"
+                                            Padding="9,5" Margin="0,0,6,6" Background="#F1F5F9" Foreground="#0F2942" BorderBrush="#CBD5E1" BorderThickness="1"/>
+                                    <Button Content="Soi X-Ray"
+                                            Command="{Binding DataContext.OpenXRayCommand, RelativeSource={RelativeSource AncestorType=UserControl}}"
+                                            CommandParameter="{Binding DeviceId}"
+                                            Padding="9,5" Margin="0,0,0,6" Background="#0F766E" Foreground="White" BorderThickness="0"/>
+                                </WrapPanel>
+                            </StackPanel>
+                        </Border>
+                    </DataTemplate>
+                </ItemsControl.ItemTemplate>
+            </ItemsControl>
+        </ScrollViewer>
+
+        <Border Grid.Row="2" Margin="0,10,0,0" Padding="12,8" CornerRadius="6" Background="#E8F1FA" BorderBrush="#C4DCF5" BorderThickness="1">
+            <TextBlock Text="{Binding BannerMessage}" FontSize="12.5" Foreground="#0F2942"/>
+        </Border>
+    </Grid>
+</UserControl>

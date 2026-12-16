@@ -1,0 +1,91 @@
+<Window x:Class="ORIO.Desktop.MainWindow"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:vm="clr-namespace:ORIO.Desktop.ViewModels"
+        xmlns:views="clr-namespace:ORIO.Desktop.Views"
+        Title="ORIO – ANALYZER ID COLLECTOR"
+        Height="760" Width="1260" MinHeight="660" MinWidth="1040"
+        WindowStartupLocation="CenterScreen"
+        Background="#F4F7FA">
+
+    <Window.Resources>
+        <DataTemplate DataType="{x:Type vm:DashboardViewModel}">
+            <views:DashboardView/>
+        </DataTemplate>
+        <DataTemplate DataType="{x:Type vm:DeviceMonitorViewModel}">
+            <views:DeviceMonitorView/>
+        </DataTemplate>
+        <DataTemplate DataType="{x:Type vm:IdMonitorViewModel}">
+            <views:IdMonitorView/>
+        </DataTemplate>
+        <DataTemplate DataType="{x:Type vm:DeviceConfigurationViewModel}">
+            <views:DeviceConfigurationView/>
+        </DataTemplate>
+        <DataTemplate DataType="{x:Type vm:ProtocolConfigViewModel}">
+            <views:ProtocolConfigView/>
+        </DataTemplate>
+        <DataTemplate DataType="{x:Type vm:SystemLogsViewModel}">
+            <views:SystemLogsView/>
+        </DataTemplate>
+
+        <Style x:Key="NavButtonStyle" TargetType="Button">
+            <Setter Property="HorizontalContentAlignment" Value="Left"/>
+            <Setter Property="Padding" Value="14,10"/>
+            <Setter Property="Margin" Value="8,3"/>
+            <Setter Property="Background" Value="Transparent"/>
+            <Setter Property="Foreground" Value="#D6E4F0"/>
+            <Setter Property="BorderThickness" Value="0"/>
+            <Setter Property="FontSize" Value="13.5"/>
+            <Setter Property="Cursor" Value="Hand"/>
+            <Style.Triggers>
+                <Trigger Property="IsMouseOver" Value="True">
+                    <Setter Property="Background" Value="#1E3A5F"/>
+                    <Setter Property="Foreground" Value="White"/>
+                </Trigger>
+            </Style.Triggers>
+        </Style>
+    </Window.Resources>
+
+    <Grid>
+        <Grid.ColumnDefinitions>
+            <ColumnDefinition Width="245"/>
+            <ColumnDefinition Width="*"/>
+        </Grid.ColumnDefinitions>
+
+        <Border Grid.Column="0" Background="#0F2942">
+            <DockPanel>
+                <StackPanel DockPanel.Dock="Top" Margin="18,20,18,22">
+                    <TextBlock Text="ORIO" FontSize="24" FontWeight="Bold" Foreground="#38BDF8"/>
+                    <TextBlock Text="ANALYZER ID COLLECTOR" FontSize="11.5" FontWeight="SemiBold" Foreground="#CBD5E1"/>
+                    <Border Height="1" Background="#1E3A5F" Margin="0,14,0,0"/>
+                </StackPanel>
+
+                <StackPanel DockPanel.Dock="Bottom" Margin="16,12,16,16">
+                    <Border Background="#133454" CornerRadius="6" Padding="10,8">
+                        <StackPanel>
+                            <TextBlock Text="An toàn: READ-ONLY PASSIVE" FontSize="11.5" FontWeight="SemiBold" Foreground="#4ADE80"/>
+                            <TextBlock Text="{Binding VersionTag}" FontSize="11" Foreground="#94A3B8" Margin="0,2,0,0"/>
+                        </StackPanel>
+                    </Border>
+                </StackPanel>
+
+                <StackPanel>
+                    <Button Content="Tổng quan (Dashboard)" Style="{StaticResource NavButtonStyle}"
+                            Command="{Binding NavigateCommand}" CommandParameter="Dashboard"/>
+                    <Button Content="Giám sát thiết bị" Style="{StaticResource NavButtonStyle}"
+                            Command="{Binding NavigateCommand}" CommandParameter="DeviceMonitor"/>
+                    <Button Content="Theo dõi ID" Style="{StaticResource NavButtonStyle}"
+                            Command="{Binding NavigateCommand}" CommandParameter="IdMonitor"/>
+                    <Button Content="Cấu hình thiết bị" Style="{StaticResource NavButtonStyle}"
+                            Command="{Binding NavigateCommand}" CommandParameter="DevicesConfig"/>
+                    <Button Content="Giao thức &amp; X-Ray" Style="{StaticResource NavButtonStyle}"
+                            Command="{Binding NavigateCommand}" CommandParameter="ProtocolConfig"/>
+                    <Button Content="Nhật ký &amp; Bác sĩ dữ liệu" Style="{StaticResource NavButtonStyle}"
+                            Command="{Binding NavigateCommand}" CommandParameter="SystemLogs"/>
+                </StackPanel>
+            </DockPanel>
+        </Border>
+
+        <ContentControl Grid.Column="1" Content="{Binding CurrentViewModel}"/>
+    </Grid>
+</Window>

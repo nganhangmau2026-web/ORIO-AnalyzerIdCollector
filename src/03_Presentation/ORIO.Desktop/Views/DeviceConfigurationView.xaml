@@ -1,0 +1,185 @@
+<UserControl x:Class="ORIO.Desktop.Views.DeviceConfigurationView"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             Background="#F4F7FA">
+    <Grid Margin="20">
+        <Grid.RowDefinitions>
+            <RowDefinition Height="Auto"/>
+            <RowDefinition Height="Auto"/>
+            <RowDefinition Height="*"/>
+            <RowDefinition Height="Auto"/>
+        </Grid.RowDefinitions>
+
+        <DockPanel Grid.Row="0" Margin="0,0,0,10">
+            <StackPanel DockPanel.Dock="Left">
+                <TextBlock Text="Cấu hình thiết bị xét nghiệm" FontSize="22" FontWeight="SemiBold" Foreground="#0F2942"/>
+                <TextBlock Text="Quản lý động nhiều thiết bị COM/TCP độc lập; cảnh báo tự động khi cổng COM bị chiếm dụng."
+                           FontSize="12.5" Foreground="#5B6B7C" Margin="0,2,0,0"/>
+            </StackPanel>
+
+            <StackPanel DockPanel.Dock="Right" Orientation="Horizontal" VerticalAlignment="Center">
+                <Button Content="+ Thêm mới" Command="{Binding NewDeviceCommand}"
+                        Padding="12,7" Margin="0,0,6,0" Background="#0A66C2" Foreground="White" BorderThickness="0" FontWeight="SemiBold"/>
+                <Button Content="Quét cổng COM" Command="{Binding ScanComPortsCommand}"
+                        Padding="11,7" Margin="0,0,6,0" Background="White" Foreground="#0F2942" BorderBrush="#CBD5E1" BorderThickness="1"/>
+                <Button Content="Nạp 3 máy Simulator (Test)" Command="{Binding SeedSimulatorPresetsCommand}"
+                        Padding="11,7" Margin="0,0,6,0" Background="#7C3AED" Foreground="White" BorderThickness="0" FontWeight="SemiBold"/>
+                <Button Content="Sao lưu nóng CSDL" Command="{Binding BackupDatabaseCommand}"
+                        Padding="11,7" Background="#0F766E" Foreground="White" BorderThickness="0" FontWeight="SemiBold"/>
+            </StackPanel>
+        </DockPanel>
+
+        <Border Grid.Row="1" Background="#FFFBEB" BorderBrush="#FDE68A" BorderThickness="1" CornerRadius="6" Padding="10,7" Margin="0,0,0,12">
+            <TextBlock Text="{Binding PortScanSummary}" FontSize="12" Foreground="#92400E" TextWrapping="Wrap"/>
+        </Border>
+
+        <Grid Grid.Row="2">
+            <Grid.ColumnDefinitions>
+                <ColumnDefinition Width="1.2*"/>
+                <ColumnDefinition Width="16"/>
+                <ColumnDefinition Width="1.05*"/>
+            </Grid.ColumnDefinitions>
+
+            <Border Grid.Column="0" Background="White" CornerRadius="8" BorderBrush="#DCE4EE" BorderThickness="1" Padding="12">
+                <DockPanel>
+                    <TextBlock DockPanel.Dock="Top" Text="Danh sách thiết bị đã lưu trong SQLite"
+                               FontSize="14" FontWeight="SemiBold" Foreground="#0F2942" Margin="0,0,0,10"/>
+
+                    <DataGrid ItemsSource="{Binding Devices}"
+                              SelectedItem="{Binding SelectedDevice}"
+                              AutoGenerateColumns="False"
+                              IsReadOnly="True"
+                              SelectionMode="Single"
+                              GridLinesVisibility="Horizontal"
+                              HorizontalGridLinesBrush="#EEF2F6"
+                              BorderThickness="0"
+                              RowHeight="34"
+                              Background="White">
+                        <DataGrid.Columns>
+                            <DataGridTextColumn Header="Mã máy" Binding="{Binding DeviceCode}" Width="95"/>
+                            <DataGridTextColumn Header="Tên thiết bị" Binding="{Binding DeviceName}" Width="*"/>
+                            <DataGridTextColumn Header="Kết nối" Binding="{Binding ConnectionType}" Width="120"/>
+                            <DataGridTextColumn Header="COM" Binding="{Binding PortName}" Width="65"/>
+                            <DataGridTextColumn Header="TCP Port" Binding="{Binding TcpPort}" Width="65"/>
+                            <DataGridCheckBoxColumn Header="Bật" Binding="{Binding IsEnabled}" Width="44"/>
+                        </DataGrid.Columns>
+                    </DataGrid>
+                </DockPanel>
+            </Border>
+
+            <Border Grid.Column="2" Background="White" CornerRadius="8" BorderBrush="#DCE4EE" BorderThickness="1" Padding="15">
+                <ScrollViewer VerticalScrollBarVisibility="Auto">
+                    <StackPanel>
+                        <TextBlock Text="{Binding FormHeader}" FontSize="15" FontWeight="SemiBold" Foreground="#0F2942" Margin="0,0,0,10"/>
+
+                        <UniformGrid Columns="2" Margin="0,0,0,8">
+                            <StackPanel Margin="0,0,6,0">
+                                <TextBlock Text="Mã thiết bị *" FontSize="12" Foreground="#475569" Margin="0,0,0,2"/>
+                                <TextBox Text="{Binding DeviceCode, UpdateSourceTrigger=PropertyChanged}" Padding="6,4"/>
+                            </StackPanel>
+                            <StackPanel Margin="6,0,0,0">
+                                <TextBlock Text="Tên thiết bị *" FontSize="12" Foreground="#475569" Margin="0,0,0,2"/>
+                                <TextBox Text="{Binding DeviceName, UpdateSourceTrigger=PropertyChanged}" Padding="6,4"/>
+                            </StackPanel>
+                        </UniformGrid>
+
+                        <UniformGrid Columns="2" Margin="0,0,0,8">
+                            <StackPanel Margin="0,0,6,0">
+                                <TextBlock Text="Hãng sản xuất" FontSize="12" Foreground="#475569" Margin="0,0,0,2"/>
+                                <TextBox Text="{Binding Manufacturer, UpdateSourceTrigger=PropertyChanged}" Padding="6,4"/>
+                            </StackPanel>
+                            <StackPanel Margin="6,0,0,0">
+                                <TextBlock Text="Model máy" FontSize="12" Foreground="#475569" Margin="0,0,0,2"/>
+                                <TextBox Text="{Binding Model, UpdateSourceTrigger=PropertyChanged}" Padding="6,4"/>
+                            </StackPanel>
+                        </UniformGrid>
+
+                        <UniformGrid Columns="2" Margin="0,0,0,8">
+                            <StackPanel Margin="0,0,6,0">
+                                <TextBlock Text="Phương thức tiếp nhận" FontSize="12" Foreground="#475569" Margin="0,0,0,2"/>
+                                <ComboBox ItemsSource="{Binding ConnectionTypes}" SelectedItem="{Binding ConnectionType}" Padding="6,4"/>
+                            </StackPanel>
+                            <StackPanel Margin="6,0,0,0">
+                                <TextBlock Text="Loại ID mục tiêu" FontSize="12" Foreground="#475569" Margin="0,0,0,2"/>
+                                <ComboBox ItemsSource="{Binding IdentifierTypes}" SelectedItem="{Binding TargetIdentifierType}" Padding="6,4"/>
+                            </StackPanel>
+                        </UniformGrid>
+
+                        <StackPanel Margin="0,0,0,8">
+                            <TextBlock Text="Parser Profile (chỉ chạy thật khi Profile đã kiểm chứng)" FontSize="12" Foreground="#475569" Margin="0,0,0,2"/>
+                            <ComboBox ItemsSource="{Binding AvailableProfiles}" SelectedItem="{Binding SelectedParserProfile}"
+                                      DisplayMemberPath="ProfileName" Padding="6,4"/>
+                        </StackPanel>
+
+                        <UniformGrid Columns="2" Margin="0,0,0,8">
+                            <StackPanel Margin="0,0,6,0">
+                                <TextBlock Text="Cổng COM (Serial)" FontSize="12" Foreground="#475569" Margin="0,0,0,2"/>
+                                <TextBox Text="{Binding PortName, UpdateSourceTrigger=PropertyChanged}" Padding="6,4"/>
+                            </StackPanel>
+                            <StackPanel Margin="6,0,0,0">
+                                <TextBlock Text="Baud Rate" FontSize="12" Foreground="#475569" Margin="0,0,0,2"/>
+                                <ComboBox ItemsSource="{Binding BaudRates}" SelectedItem="{Binding BaudRate}" Padding="6,4"/>
+                            </StackPanel>
+                        </UniformGrid>
+
+                        <UniformGrid Columns="3" Margin="0,0,0,8">
+                            <StackPanel Margin="0,0,4,0">
+                                <TextBlock Text="Data Bits" FontSize="12" Foreground="#475569" Margin="0,0,0,2"/>
+                                <ComboBox ItemsSource="{Binding DataBitsOptions}" SelectedItem="{Binding DataBits}" Padding="6,4"/>
+                            </StackPanel>
+                            <StackPanel Margin="4,0,4,0">
+                                <TextBlock Text="Parity" FontSize="12" Foreground="#475569" Margin="0,0,0,2"/>
+                                <ComboBox ItemsSource="{Binding ParityOptions}" SelectedItem="{Binding Parity}" Padding="6,4"/>
+                            </StackPanel>
+                            <StackPanel Margin="4,0,0,0">
+                                <TextBlock Text="Stop Bits" FontSize="12" Foreground="#475569" Margin="0,0,0,2"/>
+                                <ComboBox ItemsSource="{Binding StopBitsOptions}" SelectedItem="{Binding StopBits}" Padding="6,4"/>
+                            </StackPanel>
+                        </UniformGrid>
+
+                        <UniformGrid Columns="2" Margin="0,0,0,8">
+                            <StackPanel Margin="0,0,6,0">
+                                <TextBlock Text="TCP Host (Serial-to-TCP)" FontSize="12" Foreground="#475569" Margin="0,0,0,2"/>
+                                <TextBox Text="{Binding TcpHost, UpdateSourceTrigger=PropertyChanged}" IsEnabled="{Binding IsTcpConnection}" Padding="6,4"/>
+                            </StackPanel>
+                            <StackPanel Margin="6,0,0,0">
+                                <TextBlock Text="TCP Port" FontSize="12" Foreground="#475569" Margin="0,0,0,2"/>
+                                <TextBox Text="{Binding TcpPortText, UpdateSourceTrigger=PropertyChanged}" IsEnabled="{Binding IsTcpConnection}" Padding="6,4"/>
+                            </StackPanel>
+                        </UniformGrid>
+
+                        <UniformGrid Columns="2" Margin="0,0,0,8">
+                            <StackPanel Margin="0,0,6,0">
+                                <TextBlock Text="Read Timeout (ms)" FontSize="12" Foreground="#475569" Margin="0,0,0,2"/>
+                                <TextBox Text="{Binding ReadTimeoutMs, UpdateSourceTrigger=PropertyChanged}" Padding="6,4"/>
+                            </StackPanel>
+                            <StackPanel Margin="6,0,0,0">
+                                <TextBlock Text="Cửa sổ trùng ID (giây)" FontSize="12" Foreground="#475569" Margin="0,0,0,2"/>
+                                <TextBox Text="{Binding DuplicateWindowSeconds, UpdateSourceTrigger=PropertyChanged}" Padding="6,4"/>
+                            </StackPanel>
+                        </UniformGrid>
+
+                        <StackPanel Orientation="Horizontal" Margin="0,4,0,12">
+                            <CheckBox Content="DTR" IsChecked="{Binding DtrEnable}" Margin="0,0,16,0"/>
+                            <CheckBox Content="RTS" IsChecked="{Binding RtsEnable}" Margin="0,0,16,0"/>
+                            <CheckBox Content="Kích hoạt thiết bị" IsChecked="{Binding IsEnabled}" FontWeight="SemiBold"/>
+                        </StackPanel>
+
+                        <StackPanel Orientation="Horizontal" HorizontalAlignment="Right">
+                            <Button Content="Xóa" Command="{Binding DeleteDeviceCommand}"
+                                    Padding="12,7" Margin="0,0,8,0" Background="#FEE2E2" Foreground="#B91C1C" BorderThickness="0"/>
+                            <Button Content="Bật / Tắt" Command="{Binding ToggleEnableCommand}"
+                                    Padding="12,7" Margin="0,0,8,0" Background="#E2E8F0" Foreground="#1E293B" BorderThickness="0"/>
+                            <Button Content="Lưu cấu hình" Command="{Binding SaveDeviceCommand}"
+                                    Padding="16,7" Background="#0A66C2" Foreground="White" BorderThickness="0" FontWeight="SemiBold"/>
+                        </StackPanel>
+                    </StackPanel>
+                </ScrollViewer>
+            </Border>
+        </Grid>
+
+        <Border Grid.Row="3" Margin="0,10,0,0" Padding="12,8" CornerRadius="6" Background="#E8F1FA" BorderBrush="#C4DCF5" BorderThickness="1">
+            <TextBlock Text="{Binding StatusMessage}" FontSize="12.5" Foreground="#0F2942"/>
+        </Border>
+    </Grid>
+</UserControl>

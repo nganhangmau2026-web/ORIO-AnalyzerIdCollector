@@ -1,0 +1,77 @@
+<UserControl x:Class="ORIO.Desktop.Views.IdMonitorView"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             Background="#F4F7FA">
+    <Grid Margin="20">
+        <Grid.RowDefinitions>
+            <RowDefinition Height="Auto"/>
+            <RowDefinition Height="Auto"/>
+            <RowDefinition Height="*"/>
+            <RowDefinition Height="Auto"/>
+        </Grid.RowDefinitions>
+
+        <DockPanel Grid.Row="0" Margin="0,0,0,12">
+            <StackPanel DockPanel.Dock="Left">
+                <TextBlock Text="Theo dõi ID thời gian thực (ID Monitor)" FontSize="22" FontWeight="SemiBold" Foreground="#0F2942"/>
+                <TextBlock Text="Lưu nguyên trạng số 0 đầu dưới kiểu TEXT; không xóa lịch sử khi máy truyền lặp ID."
+                           FontSize="12.5" Foreground="#5B6B7C" Margin="0,2,0,0"/>
+            </StackPanel>
+            <StackPanel DockPanel.Dock="Right" Orientation="Horizontal" VerticalAlignment="Center">
+                <Button Content="Sao chép ID đã chọn" Command="{Binding CopySelectedIdCommand}"
+                        Padding="12,7" Margin="0,0,8,0" Background="#0A66C2" Foreground="White" BorderThickness="0" FontWeight="SemiBold"/>
+                <Button Content="Xuất CSV (Giữ số 0 đầu)" Command="{Binding ExportCsvCommand}"
+                        Padding="12,7" Background="#0F766E" Foreground="White" BorderThickness="0" FontWeight="SemiBold"/>
+            </StackPanel>
+        </DockPanel>
+
+        <!-- Thanh bộ lọc -->
+        <Border Grid.Row="1" Background="White" CornerRadius="8" BorderBrush="#DCE4EE" BorderThickness="1" Padding="12" Margin="0,0,0,12">
+            <WrapPanel Orientation="Horizontal" VerticalAlignment="Center">
+                <TextBlock Text="Tìm ID:" VerticalAlignment="Center" Margin="0,0,6,0" Foreground="#475569"/>
+                <TextBox Text="{Binding SearchText, UpdateSourceTrigger=PropertyChanged}" Width="160" Padding="6,4" Margin="0,0,12,0"/>
+
+                <TextBlock Text="Thiết bị:" VerticalAlignment="Center" Margin="0,0,6,0" Foreground="#475569"/>
+                <ComboBox ItemsSource="{Binding DeviceFilters}" SelectedItem="{Binding SelectedDeviceFilter}"
+                          DisplayMemberPath="DeviceName" Width="190" Padding="6,4" Margin="0,0,12,0"/>
+
+                <TextBlock Text="Trạng thái:" VerticalAlignment="Center" Margin="0,0,6,0" Foreground="#475569"/>
+                <ComboBox ItemsSource="{Binding StatusFilters}" SelectedItem="{Binding SelectedStatusFilter}"
+                          Width="150" Padding="6,4" Margin="0,0,12,0"/>
+
+                <CheckBox Content="Chỉ hôm nay" IsChecked="{Binding OnlyToday}" VerticalAlignment="Center" Margin="0,0,12,0"/>
+                <CheckBox Content="Ẩn bớt ID" IsChecked="{Binding MaskIdsOnScreen}" VerticalAlignment="Center" Margin="0,0,12,0"/>
+
+                <Button Content="Lọc / Tải lại" Command="{Binding RefreshCommand}"
+                        Padding="12,5" Background="#1E293B" Foreground="White" BorderThickness="0"/>
+            </WrapPanel>
+        </Border>
+
+        <!-- Bảng ID thời gian thực -->
+        <Border Grid.Row="2" Background="White" CornerRadius="8" BorderBrush="#DCE4EE" BorderThickness="1" Padding="10">
+            <DataGrid ItemsSource="{Binding Rows}"
+                      SelectedItem="{Binding SelectedRow}"
+                      AutoGenerateColumns="False"
+                      IsReadOnly="True"
+                      SelectionMode="Single"
+                      GridLinesVisibility="Horizontal"
+                      HorizontalGridLinesBrush="#EEF2F6"
+                      BorderThickness="0"
+                      RowHeight="32"
+                      Background="White">
+                <DataGrid.Columns>
+                    <DataGridTextColumn Header="Thời gian" Binding="{Binding TimeText}" Width="145"/>
+                    <DataGridTextColumn Header="Thiết bị" Binding="{Binding DeviceDisplay}" Width="210"/>
+                    <DataGridTextColumn Header="Loại ID" Binding="{Binding IdentifierTypeText}" Width="105"/>
+                    <DataGridTextColumn Header="Mã định danh (ID)" Binding="{Binding DisplayId}" Width="160" FontWeight="SemiBold"/>
+                    <DataGridTextColumn Header="Phân tích" Binding="{Binding ParseStatusText}" Width="130"/>
+                    <DataGridTextColumn Header="Trùng lặp" Binding="{Binding DuplicateStatusText}" Width="145"/>
+                    <DataGridTextColumn Header="Nguồn" Binding="{Binding SourceConnection}" Width="*"/>
+                </DataGrid.Columns>
+            </DataGrid>
+        </Border>
+
+        <Border Grid.Row="3" Margin="0,10,0,0" Padding="12,8" CornerRadius="6" Background="#E8F1FA" BorderBrush="#C4DCF5" BorderThickness="1">
+            <TextBlock Text="{Binding StatusMessage}" FontSize="12.5" Foreground="#0F2942"/>
+        </Border>
+    </Grid>
+</UserControl>

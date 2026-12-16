@@ -1,0 +1,22 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <OutputType>WinExe</OutputType>
+    <TargetFramework>net10.0-windows</TargetFramework>
+    <UseWPF>true</UseWPF>
+    <RootNamespace>ORIO.Desktop</RootNamespace>
+    <AssemblyName>ORIO.Desktop</AssemblyName>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <PackageReference Include="CommunityToolkit.Mvvm" Version="8.4.0" />
+    <PackageReference Include="Microsoft.Extensions.DependencyInjection" Version="10.0.0" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="..\..\01_Spine\ORIO.Core\ORIO.Core.csproj" />
+    <ProjectReference Include="..\..\02_Ribs_Infrastructure\ORIO.Persistence\ORIO.Persistence.csproj" />
+    <ProjectReference Include="..\..\02_Ribs_Infrastructure\ORIO.Protocols\ORIO.Protocols.csproj" />
+    <ProjectReference Include="..\..\02_Ribs_Infrastructure\ORIO.Communication\ORIO.Communication.csproj" />
+    <ProjectReference Include="..\..\02_Ribs_Infrastructure\ORIO.Api\ORIO.Api.csproj" />
+  </ItemGroup>
+</Project>
