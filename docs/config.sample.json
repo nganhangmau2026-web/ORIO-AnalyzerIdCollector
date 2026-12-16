@@ -1,0 +1,47 @@
+{
+  "Application": {
+    "Product": "ORIO - ANALYZER ID COLLECTOR",
+    "Version": "1.0.0",
+    "SafetyMode": "ReadOnlyPassive",
+    "DatabaseMode": "SQLite-WAL"
+  },
+  "Api": {
+    "EnabledByDefault": false,
+    "ListenAddress": "127.0.0.1",
+    "Port": 5055,
+    "AllowLanAccess": false,
+    "RequireApiKeyWhenLanEnabled": true
+  },
+  "SampleDevices": [
+    {
+      "DeviceCode": "SIM-ASTM-01",
+      "DeviceName": "Máy Miễn Dịch 01 (Simulator ASTM)",
+      "ConnectionType": "SerialToTcpClient",
+      "TcpHost": "127.0.0.1",
+      "TcpPort": 9101,
+      "ParserKey": "ASTM_E1394",
+      "FramingMode": "StxEtx",
+      "TargetIdentifierType": "SampleId"
+    },
+    {
+      "DeviceCode": "SIM-HL7-02",
+      "DeviceName": "Máy Huyết Học 02 (Simulator HL7)",
+      "ConnectionType": "SerialToTcpClient",
+      "TcpHost": "127.0.0.1",
+      "TcpPort": 9102,
+      "ParserKey": "HL7_V2",
+      "FramingMode": "CrLf",
+      "TargetIdentifierType": "SampleId"
+    },
+    {
+      "DeviceCode": "SIM-TXT-03",
+      "DeviceName": "Máy Nước Tiểu 03 (Simulator Text)",
+      "ConnectionType": "SerialToTcpClient",
+      "TcpHost": "127.0.0.1",
+      "TcpPort": 9103,
+      "ParserKey": "REGEX_TEXT",
+      "FramingMode": "CrLf",
+      "TargetIdentifierType": "SampleId"
+    }
+  ]
+}
