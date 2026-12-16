@@ -1,0 +1,62 @@
+name: ORIO Build, Test & Package (Windows)
+
+on:
+  push:
+    branches: [ main, master ]
+  pull_request:
+    branches: [ main, master ]
+  workflow_dispatch:
+
+jobs:
+  build-test-package:
+    runs-on: windows-latest
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Setup .NET 10 SDK
+        uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: '10.0.x'
+
+      - name: Restore dependencies
+        run: dotnet restore ORIO.AnalyzerIdCollector.sln
+
+      - name: Build full solution (Warnings as Errors)
+        run: dotnet build ORIO.AnalyzerIdCollector.sln --configuration Release --no-restore
+
+      - name: Run all Unit & Integration Tests
+        run: dotnet test ORIO.AnalyzerIdCollector.sln --configuration Release --no-build --verbosity normal
+
+      - name: Publish ORIO.Desktop (Self-Contained win-x64)
+        run: >
+          dotnet publish src/03_Presentation/ORIO.Desktop/ORIO.Desktop.csproj
+          --configuration Release
+          --runtime win-x64
+          --self-contained true
+          -p:PublishSingleFile=false
+          --output artifacts/ORIO-AnalyzerIdCollector-win-x64/Desktop
+
+      - name: Publish ORIO.Simulator (Self-Contained win-x64)
+        run: >
+          dotnet publish tools/ORIO.Simulator/ORIO.Simulator.csproj
+          --configuration Release
+          --runtime win-x64
+          --self-contained true
+          -p:PublishSingleFile=false
+          --output artifacts/ORIO-AnalyzerIdCollector-win-x64/Simulator
+
+      - name: Copy Vietnamese Documentation & Sample Config
+        shell: pwsh
+        run: |
+          New-Item -ItemType Directory -Force -Path "artifacts/ORIO-AnalyzerIdCollector-win-x64/docs" | Out-Null
+          Copy-Item -Path "README.md" -Destination "artifacts/ORIO-AnalyzerIdCollector-win-x64/README.md" -Force
+          Copy-Item -Path "docs/*" -Destination "artifacts/ORIO-AnalyzerIdCollector-win-x64/docs/" -Recurse -Force
+
+      - name: Upload Ready-to-Run Windows Package (Only when 100% Green)
+        uses: actions/upload-artifact@v4
+        with:
+          name: ORIO-AnalyzerIdCollector-win-x64
+          path: artifacts/ORIO-AnalyzerIdCollector-win-x64
+          retention-days: 30
